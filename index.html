@@ -1,0 +1,2191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KO Powerwash Facilities Website + Crew App Demo</title>
+  <style>
+    :root {
+      --black: #090a0c;
+      --ink: #111316;
+      --steel: #20242a;
+      --panel: #ffffff;
+      --ash: #eef2f5;
+      --line: #d9e0e6;
+      --muted: #65717c;
+      --yellow: #ffc400;
+      --lime: #b9f83e;
+      --blue: #1368ad;
+      --red: #df2d22;
+      --shadow: 0 28px 80px rgba(9, 10, 12, 0.28);
+      --logo-url: url("https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https%3A//assets.cdn.filesafe.space/pOHchSDWHmxkPqjyWucW/media/679d706fc444a1172ac16929.png");
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--ash);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    .shell {
+      width: min(1200px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 82px;
+      color: white;
+    }
+
+    .topbar:before {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: -1;
+      height: 82px;
+      background: rgba(9, 10, 12, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      content: "";
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 74px;
+      height: 50px;
+      padding: 5px;
+      background: white;
+      object-fit: contain;
+      box-shadow: 0 10px 30px rgba(255, 196, 0, 0.22);
+    }
+
+    .brand strong,
+    .brand small {
+      display: block;
+    }
+
+    .brand strong {
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .brand small {
+      margin-top: 2px;
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 12px;
+    }
+
+    .view-switch {
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+    }
+
+    .view-switch button,
+    .pill-button,
+    .nav-pill,
+    .primary-action,
+    .secondary-action,
+    .quote-form button,
+    .ops-hero button,
+    .module-action,
+    .phone-action {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 18px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      pointer-events: auto;
+      user-select: none;
+    }
+
+    .primary-action::after,
+    .secondary-action::after,
+    .quote-form button::after,
+    .ops-hero button::after,
+    .module-action::after,
+    .phone-action::after,
+    .card-action::after,
+    .video-row::after,
+    .client-record::after {
+      position: absolute;
+      inset: -2px;
+      content: "";
+    }
+
+    .primary-action,
+    .secondary-action {
+      min-height: 54px;
+      padding: 0 22px;
+    }
+
+    .primary-action,
+    .secondary-action,
+    .card-action,
+    .module-action,
+    .video-row,
+    .client-record {
+      touch-action: manipulation;
+    }
+
+    .view-switch button {
+      min-width: 118px;
+      color: rgba(255, 255, 255, 0.76);
+      background: transparent;
+    }
+
+    .view-switch button.active {
+      background: white;
+      color: var(--ink);
+    }
+
+    .button-icon {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(9, 10, 12, 0.14);
+      font-size: 11px;
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    [data-screen] { display: none; }
+    [data-screen].active { display: block; }
+
+    .hero {
+      min-height: calc(100svh - 82px);
+      margin-top: -82px;
+      padding: 124px 0 34px;
+      background:
+        radial-gradient(circle at 82% 18%, rgba(255, 196, 0, 0.32), transparent 25%),
+        linear-gradient(115deg, rgba(9, 10, 12, 0.98) 0%, rgba(9, 10, 12, 0.9) 54%, rgba(19, 35, 48, 0.78) 100%);
+      background-position: center;
+      background-size: cover;
+      color: white;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.94fr) minmax(360px, 0.66fr);
+      align-items: center;
+      gap: 48px;
+      min-height: calc(100svh - 156px);
+    }
+
+    .hero-copy {
+      max-width: 760px;
+      position: relative;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--yellow);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      margin-bottom: 18px;
+      font-size: clamp(48px, 7vw, 96px);
+      line-height: 0.92;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin-bottom: 16px;
+      font-size: clamp(30px, 4vw, 56px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin-bottom: 8px;
+      font-size: 18px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .hero-text {
+      max-width: 650px;
+      color: rgba(255, 255, 255, 0.76);
+      font-size: 19px;
+      line-height: 1.62;
+    }
+
+    .hero-actions,
+    .facility-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .primary-action,
+    .quote-form button,
+    .ops-hero button,
+    .module-action,
+    .phone-action {
+      background: var(--lime);
+      color: var(--ink);
+      box-shadow: 0 14px 38px rgba(185, 248, 62, 0.2);
+    }
+
+    .secondary-action {
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: white;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 42px 0 0;
+    }
+
+    .hero-metrics div {
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+    }
+
+    .hero-metrics dt {
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .hero-metrics dd {
+      margin: 4px 0 0;
+      color: rgba(255, 255, 255, 0.66);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .hero-card {
+      position: relative;
+      display: grid;
+      gap: 16px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.11);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand-plaque {
+      min-height: 238px;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      border-radius: 24px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(238, 242, 245, 0.94)),
+        repeating-linear-gradient(135deg, transparent 0 12px, rgba(255, 196, 0, 0.12) 12px 24px);
+    }
+
+    .brand-plaque img {
+      width: min(330px, 86%);
+      max-height: 180px;
+      object-fit: contain;
+    }
+
+    .service-stack {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .service-stack div {
+      min-height: 104px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(9, 10, 12, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .service-stack strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--yellow);
+      font-size: 15px;
+    }
+
+    .service-stack span {
+      color: rgba(255, 255, 255, 0.66);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .dispatch-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .dispatch-strip div {
+      min-height: 92px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(9, 10, 12, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .dispatch-strip strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 24px;
+    }
+
+    .dispatch-strip span {
+      color: rgba(255, 255, 255, 0.66);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .facility-band {
+      padding: 92px 0;
+      background: white;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.72fr) minmax(280px, 0.44fr);
+      align-items: end;
+      gap: 34px;
+      margin-bottom: 30px;
+    }
+
+    .section-head p:not(.eyebrow),
+    .facility-card p,
+    .proof-copy p,
+    .quote-grid p,
+    .client-record small {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .section-note {
+      padding: 18px;
+      border-left: 5px solid var(--yellow);
+      background: var(--ash);
+      font-weight: 700;
+    }
+
+    .facility-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 0.8fr;
+      gap: 14px;
+    }
+
+    .facility-card {
+      min-height: 268px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--ash);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .facility-card.featured {
+      min-height: 550px;
+      color: white;
+      background:
+        linear-gradient(180deg, rgba(9, 10, 12, 0.18), rgba(9, 10, 12, 0.92)),
+        url("https://images.unsplash.com/photo-1590959651373-a3db0f38a961?auto=format&fit=crop&w=1200&q=82");
+      background-position: center;
+      background-size: cover;
+      grid-row: span 2;
+    }
+
+    .facility-card.featured p {
+      color: rgba(255, 255, 255, 0.76);
+    }
+
+    .facility-chip {
+      width: fit-content;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: white;
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .featured .facility-chip {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    .facility-card .card-action {
+      width: 100%;
+      min-height: 52px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 999px;
+      background: white;
+      color: var(--ink);
+      font-weight: 900;
+      position: relative;
+      z-index: 1;
+      cursor: pointer;
+    }
+
+    .residential-band {
+      padding: 76px 0;
+      background: var(--ash);
+    }
+
+    .residential-row {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .residential-intro,
+    .residential-services article {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: white;
+      padding: 24px;
+    }
+
+    .residential-services {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .residential-services span {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      margin-bottom: 18px;
+      border-radius: 14px;
+      background: var(--yellow);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .proof-band {
+      padding: 92px 0;
+      background: var(--black);
+      color: white;
+      overflow: hidden;
+    }
+
+    .proof-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 0.76fr);
+      gap: 34px;
+      align-items: center;
+    }
+
+    .media-wall {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 14px;
+    }
+
+    .media-tile {
+      min-height: 260px;
+      display: flex;
+      align-items: end;
+      padding: 18px;
+      border-radius: 26px;
+      background-position: center;
+      background-size: cover;
+      box-shadow: var(--shadow);
+    }
+
+    .media-tile.one {
+      background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(9, 10, 12, 0.9)),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.16) 0 1px, transparent 1px 34px),
+        linear-gradient(135deg, #2a3037, #0f1215);
+    }
+
+    .media-tile.two {
+      min-height: 390px;
+      background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(9, 10, 12, 0.92)),
+        repeating-linear-gradient(135deg, rgba(255,196,0,0.18) 0 2px, transparent 2px 22px),
+        linear-gradient(135deg, #334452, #101316);
+    }
+
+    .play-button {
+      display: inline-grid;
+      width: 72px;
+      height: 72px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--yellow);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 12px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .check-list li {
+      padding-left: 18px;
+      border-left: 4px solid var(--lime);
+      color: rgba(255, 255, 255, 0.76);
+      line-height: 1.5;
+    }
+
+    .quote-band {
+      padding: 92px 0;
+      background:
+        linear-gradient(120deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.68)),
+        url("https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1800&q=82");
+      background-position: center;
+      background-size: cover;
+    }
+
+    .quote-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.86fr) minmax(340px, 0.7fr);
+      gap: 34px;
+      align-items: center;
+    }
+
+    .quote-card {
+      padding: 28px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .quote-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: white;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    input, select, textarea {
+      min-height: 48px;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+      color: var(--ink);
+      padding: 0 13px;
+    }
+
+    textarea {
+      min-height: 94px;
+      padding-top: 13px;
+      resize: vertical;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    .ops-screen {
+      min-height: calc(100svh - 82px);
+      margin-top: -82px;
+      padding: 112px 0 46px;
+      background:
+        linear-gradient(135deg, rgba(9, 10, 12, 0.97), rgba(9, 10, 12, 0.8)),
+        url("https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1800&q=82");
+      background-position: center;
+      background-size: cover;
+      color: white;
+    }
+
+    .ops-layout {
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .ops-sidebar,
+    .ops-hero,
+    .module,
+    .run-board,
+    .schedule-board,
+    .field-phone {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(19, 22, 25, 0.88);
+      backdrop-filter: blur(18px);
+    }
+
+    .ops-sidebar {
+      min-height: calc(100svh - 158px);
+      padding: 20px;
+      border-radius: 26px;
+    }
+
+    .ops-sidebar img {
+      width: 132px;
+      padding: 8px;
+      margin-bottom: 18px;
+      border-radius: 18px;
+      background: white;
+    }
+
+    .ops-sidebar h1 {
+      margin-bottom: 28px;
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .ops-sidebar a {
+      display: flex;
+      min-height: 46px;
+      align-items: center;
+      padding: 0 14px;
+      margin-bottom: 6px;
+      border-radius: 999px;
+      color: rgba(255, 255, 255, 0.76);
+      font-weight: 800;
+    }
+
+    .ops-sidebar a:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .ops-main {
+      display: grid;
+      gap: 14px;
+    }
+
+    .ops-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 24px;
+      border-radius: 26px;
+    }
+
+    .ops-hero h2 {
+      max-width: 690px;
+    }
+
+    .run-board {
+      display: grid;
+      border-radius: 26px;
+      overflow: hidden;
+    }
+
+    .job-row {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr) 132px 160px;
+      align-items: center;
+      gap: 16px;
+      min-height: 74px;
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .job-row:last-child { border-bottom: 0; }
+    .job-row span { color: var(--yellow); font-weight: 900; }
+    .job-row p, .video-row p, .chem-row p, .client-record p, .phone-card p { margin: 0; color: rgba(255, 255, 255, 0.62); }
+    .job-row strong { width: fit-content; padding: 7px 10px; border-radius: 999px; background: rgba(185, 248, 62, 0.16); color: var(--lime); }
+    .job-row em {
+      color: white;
+      font-style: normal;
+      font-weight: 800;
+    }
+
+    .schedule-board {
+      padding: 18px;
+      border-radius: 26px;
+    }
+
+    .schedule-controls {
+      display: grid;
+      grid-template-columns: minmax(160px, 0.8fr) minmax(220px, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    .schedule-controls select {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+    }
+
+    .schedule-controls option {
+      color: var(--ink);
+    }
+
+    .schedule-controls button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 18px;
+      background: var(--lime);
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .crew-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .crew-column {
+      min-height: 220px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .crew-column h3 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .crew-column h3 span {
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .crew-column ul {
+      display: grid;
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .crew-column li {
+      padding: 11px;
+      border-radius: 15px;
+      background: rgba(9, 10, 12, 0.48);
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .crew-column li strong {
+      display: block;
+      margin-bottom: 4px;
+      color: white;
+      font-size: 14px;
+    }
+
+    .schedule-note {
+      margin-top: 12px;
+      color: var(--yellow);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+      gap: 14px;
+    }
+
+    .module {
+      padding: 18px;
+      border-radius: 26px;
+    }
+
+    .module.wide { grid-row: span 2; }
+
+    .module-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .module h2 {
+      margin-bottom: 0;
+      font-size: 28px;
+    }
+
+    .search-box { width: min(280px, 100%); }
+    .search-box input { border-color: rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.08); color: white; }
+    .video-list, .client-list, .chem-list { display: grid; gap: 10px; }
+    .video-row, .chem-row, .client-record {
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .video-row,
+    .client-record {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .video-row:hover,
+    .client-record:hover {
+      border-color: rgba(185, 248, 62, 0.54);
+      background: rgba(185, 248, 62, 0.08);
+    }
+
+    .video-row {
+      display: grid;
+      grid-template-columns: 70px minmax(0, 1fr) 54px;
+      align-items: center;
+      gap: 14px;
+      min-height: 92px;
+      padding: 10px;
+    }
+
+    .video-thumb {
+      display: grid;
+      place-items: center;
+      width: 70px;
+      height: 70px;
+      border-radius: 16px;
+      background: var(--yellow);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .video-row span { color: var(--yellow); font-weight: 900; }
+    .client-record { display: grid; gap: 6px; padding: 14px; }
+    .client-record strong { color: var(--lime); }
+    .client-record span { color: var(--yellow); font-weight: 800; }
+
+    .chem-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 70px 78px;
+      align-items: center;
+      gap: 12px;
+      min-height: 74px;
+      padding: 12px;
+    }
+
+    .chem-row strong { color: white; }
+    .chem-row span {
+      justify-self: end;
+      padding: 7px 9px;
+      border-radius: 999px;
+      background: rgba(185, 248, 62, 0.16);
+      color: var(--lime);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .chem-row span.needs-order { background: rgba(255, 196, 0, 0.16); color: var(--yellow); }
+    .module-action { width: 100%; margin-top: 14px; }
+
+    .field-phone-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 0.75fr) minmax(280px, 0.45fr);
+      gap: 14px;
+    }
+
+    .phone-explain {
+      padding: 24px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .field-phone {
+      width: min(360px, 100%);
+      margin: 0 auto;
+      padding: 12px;
+      border-radius: 36px;
+      box-shadow: var(--shadow);
+    }
+
+    .phone-screen {
+      min-height: 650px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 26px;
+      background: #f6f8fa;
+      color: var(--ink);
+    }
+
+    .phone-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .phone-top img {
+      width: 84px;
+      height: 46px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: white;
+      padding: 5px;
+    }
+
+    .phone-top span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .phone-card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: white;
+    }
+
+    .phone-card.dark {
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+
+    .phone-card h3 {
+      font-size: 17px;
+    }
+
+    .phone-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .phone-metric {
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--ash);
+    }
+
+    .phone-metric strong,
+    .phone-metric span {
+      display: block;
+    }
+
+    .phone-metric strong {
+      margin-bottom: 4px;
+      font-size: 18px;
+    }
+
+    .phone-metric span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .phone-checks {
+      display: grid;
+      gap: 8px;
+    }
+
+    .phone-checks label {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      border-radius: 14px;
+      background: var(--ash);
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .phone-checks input {
+      width: 18px;
+      min-height: 18px;
+      accent-color: var(--lime);
+    }
+
+    .phone-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .phone-action {
+      min-height: 52px;
+      padding: 0 12px;
+      border-radius: 16px;
+    }
+
+    .phone-action.secondary {
+      background: var(--ink);
+      color: white;
+      box-shadow: none;
+    }
+
+    .demo-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      padding: 22px;
+      background: rgba(9, 10, 12, 0.72);
+      backdrop-filter: blur(18px);
+    }
+
+    .demo-backdrop.open {
+      display: grid;
+      place-items: center;
+    }
+
+    .demo-page {
+      width: min(1120px, 100%);
+      max-height: min(860px, calc(100svh - 44px));
+      overflow: auto;
+      border-radius: 34px;
+      background: white;
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+
+    .demo-page-head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+    }
+
+    .demo-page-head h2 {
+      margin: 0;
+      font-size: clamp(26px, 3vw, 42px);
+    }
+
+    .demo-page-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .demo-close {
+      width: 46px;
+      min-width: 46px;
+      height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--ink);
+      color: white;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .demo-page-body {
+      padding: 22px;
+    }
+
+    .demo-panel-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.7fr);
+      gap: 16px;
+    }
+
+    .demo-stepper,
+    .demo-summary,
+    .demo-card,
+    .demo-work-order,
+    .demo-order-box {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--ash);
+      padding: 20px;
+    }
+
+    .demo-stepper {
+      display: grid;
+      gap: 14px;
+    }
+
+    .demo-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .demo-summary {
+      background: var(--ink);
+      color: white;
+    }
+
+    .demo-summary p,
+    .demo-summary li {
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.55;
+    }
+
+    .demo-service-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .demo-service-tabs button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0 16px;
+      background: white;
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .demo-service-tabs button.active {
+      background: var(--ink);
+      color: white;
+    }
+
+    .demo-programs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .demo-card {
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: white;
+    }
+
+    .demo-card ul,
+    .demo-summary ul {
+      display: grid;
+      gap: 9px;
+      margin: 12px 0 0;
+      padding-left: 18px;
+    }
+
+    .demo-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .demo-badges span {
+      display: inline-flex;
+      min-height: 34px;
+      align-items: center;
+      border-radius: 999px;
+      padding: 0 11px;
+      background: white;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .demo-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .demo-action {
+      min-height: 46px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 18px;
+      background: var(--lime);
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .demo-action.secondary {
+      background: var(--ink);
+      color: white;
+    }
+
+    .interactive-note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(185, 248, 62, 0.18);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .section-head,
+      .facility-grid,
+      .residential-row,
+      .proof-grid,
+      .quote-grid,
+      .ops-layout,
+      .app-grid,
+      .field-phone-wrap {
+        grid-template-columns: 1fr;
+      }
+
+      .demo-panel-grid,
+      .demo-programs {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-grid { min-height: 0; }
+      .facility-card.featured { min-height: 420px; }
+      .residential-services { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .ops-sidebar { min-height: auto; }
+      .ops-sidebar a { display: inline-flex; margin-right: 6px; }
+    }
+
+    @media (max-width: 700px) {
+      .shell { width: min(100% - 22px, 1200px); }
+      .topbar {
+        min-height: 112px;
+        align-items: stretch;
+        flex-direction: column;
+        padding-top: 10px;
+        padding-bottom: 10px;
+      }
+
+      .topbar:before { height: 112px; }
+      .brand-logo { width: 62px; height: 42px; }
+      .view-switch { width: 100%; }
+      .view-switch button { flex: 1; min-width: 0; }
+      .hero, .ops-screen { margin-top: -112px; padding-top: 142px; }
+      h1 { font-size: 44px; }
+      h2 { font-size: 31px; }
+      .hero-metrics,
+      .dispatch-strip,
+      .residential-services,
+      .quote-form,
+      .media-wall,
+      .schedule-controls,
+      .crew-grid,
+      .job-row,
+      .video-row,
+      .chem-row,
+      .phone-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-card { border-radius: 22px; padding: 12px; }
+      .brand-plaque { min-height: 220px; }
+      .service-stack { grid-template-columns: 1fr; }
+      .facility-card { min-height: 230px; border-radius: 20px; }
+      .facility-card.featured { min-height: 390px; }
+      .ops-hero, .module-head { align-items: stretch; flex-direction: column; }
+      .job-row, .video-row, .chem-row { align-items: start; }
+      .job-row strong, .chem-row span { justify-self: start; }
+      .search-box { width: 100%; }
+      .phone-screen { min-height: 620px; }
+      .demo-backdrop { padding: 10px; }
+      .demo-page { max-height: calc(100svh - 20px); border-radius: 24px; }
+      .demo-page-head { align-items: start; padding: 18px; }
+      .demo-page-body { padding: 18px; }
+      .demo-fields { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell topbar" aria-label="KO Powerwash demo navigation">
+    <a class="brand" href="#top" aria-label="KO Powerwash home">
+      <img class="brand-logo" src="https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https%3A//assets.cdn.filesafe.space/pOHchSDWHmxkPqjyWucW/media/679d706fc444a1172ac16929.png" alt="KO Powerwash logo">
+      <span><strong>KO Powerwash</strong><small>Commercial, industrial, and residential cleaning</small></span>
+    </a>
+    <nav class="view-switch" aria-label="Demo sections">
+      <button class="active" type="button" data-target="site"><span class="button-icon">01</span>Website</button>
+      <button type="button" data-target="app"><span class="button-icon">02</span>Crew App</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="active" data-screen="site">
+      <section class="hero" id="top">
+        <div class="shell hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Commercial, industrial, and residential cleaning</p>
+            <h1>Professional cleaning programs for properties that need to stay ready.</h1>
+            <p class="hero-text">KO Powerwash provides exterior cleaning, facility maintenance, concrete cleaning, roof soft washing, and residential property care across the Lowcountry and beyond. This demo positions the company for larger recurring accounts while keeping homeowner services easy to request.</p>
+            <div class="hero-actions">
+              <button class="primary-action js-demo" type="button" data-demo="assessment"><span class="button-icon">Q</span>Schedule a site assessment</button>
+              <button class="secondary-action js-demo" type="button" data-demo="services"><span class="button-icon">S</span>View cleaning services</button>
+            </div>
+            <dl class="hero-metrics" aria-label="Company highlights">
+              <div><dt>Commercial</dt><dd>storefronts, offices, HOAs, dealerships, and facilities</dd></div>
+              <div><dt>Industrial</dt><dd>concrete, service areas, equipment zones, and heavy-use surfaces</dd></div>
+              <div><dt>Residential</dt><dd>soft washing, roofs, concrete, pool decks, and windows</dd></div>
+            </dl>
+          </div>
+
+          <div class="hero-card" aria-label="KO Powerwash brand and dispatch preview">
+            <div class="brand-plaque">
+              <img src="https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https%3A//assets.cdn.filesafe.space/pOHchSDWHmxkPqjyWucW/media/679d706fc444a1172ac16929.png" alt="KO Powerwash logo">
+            </div>
+            <div class="service-stack">
+              <div><strong>Commercial</strong><span>Recurring facility cleaning, storefronts, entrances, sidewalks, HOAs, and property groups.</span></div>
+              <div><strong>Industrial</strong><span>Concrete, service lanes, grease removal, rust treatment, and heavy-use cleaning zones.</span></div>
+              <div><strong>Residential</strong><span>Soft washing, roofs, driveways, pool decks, windows, and curb appeal services.</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="facility-band" id="facilities">
+        <div class="shell section-head">
+          <div>
+            <p class="eyebrow">Cleaning programs by property type</p>
+            <h2>Clear service paths for commercial, industrial, and residential customers.</h2>
+          </div>
+          <p class="section-note">The website should make it immediately clear that KO handles ongoing facility care, industrial surface cleaning, and premium residential washing without forcing every customer through the same generic quote form.</p>
+        </div>
+
+        <div class="shell facility-grid">
+          <article class="facility-card featured">
+            <div class="facility-chip">Commercial facilities</div>
+            <div>
+              <h3>Recurring facility cleaning and exterior maintenance</h3>
+              <p>Scheduled cleaning for storefronts, sidewalks, dumpster pads, breezeways, pool areas, common entries, building exteriors, and other high-traffic property zones.</p>
+              <button class="card-action js-demo" type="button" data-demo="facility-plan">Request a facility plan</button>
+            </div>
+          </article>
+          <article class="facility-card">
+            <div class="facility-chip">Commercial exterior</div>
+            <div>
+              <h3>Building washing, concrete, curbs, and entrances</h3>
+              <p>Exterior washing for offices, retail centers, restaurants, apartment communities, dealerships, and managed properties.</p>
+              <button class="card-action js-demo" type="button" data-demo="commercial">Quote commercial cleaning</button>
+            </div>
+          </article>
+          <article class="facility-card">
+            <div class="facility-chip">Industrial cleaning</div>
+            <div>
+              <h3>Service lanes, shop floors, grease, and equipment areas</h3>
+              <p>Heavy-use surface cleaning for facilities that need stronger degreasing, rust treatment, pressure control, and job documentation.</p>
+              <button class="card-action js-demo" type="button" data-demo="industrial">Discuss industrial work</button>
+            </div>
+          </article>
+          <article class="facility-card">
+            <div class="facility-chip">Specialty cleaning</div>
+            <div>
+              <h3>Rust, grease, algae, roof staining, and problem areas</h3>
+              <p>Surface-specific chemistry for stains, buildup, organic growth, oil, grease, and problem areas that standard washing does not solve.</p>
+              <button class="card-action js-demo" type="button" data-demo="specialty">Send site details</button>
+            </div>
+          </article>
+          <article class="facility-card">
+            <div class="facility-chip">Multi-location</div>
+            <div>
+              <h3>Repeatable standards for multiple properties</h3>
+              <p>Service plans with consistent checklists, photos, job notes, chemical tracking, and communication for property managers.</p>
+              <button class="card-action js-demo" type="button" data-demo="recurring">Plan recurring service</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="residential-band">
+        <div class="shell residential-row">
+          <div class="residential-intro">
+            <p class="eyebrow">Residential property care</p>
+            <h2>Homeowners still get a clear, professional path.</h2>
+            <p>Residential work should remain easy to understand and easy to request, with the same professional standards KO brings to larger commercial and facility accounts.</p>
+          </div>
+          <div class="residential-services">
+            <article><span>01</span><h3>Soft washing</h3><p>Siding, trim, stucco, and delicate exterior surfaces.</p></article>
+            <article><span>02</span><h3>Roof cleaning</h3><p>Algae and dark staining removed with surface-safe chemistry.</p></article>
+            <article><span>03</span><h3>Concrete and pool decks</h3><p>Driveways, sidewalks, patios, pavers, and pool surrounds.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="proof-band">
+        <div class="shell proof-grid">
+          <div class="media-wall">
+            <div class="media-tile one"><span class="play-button">PLAY</span></div>
+            <div class="media-tile two"><span class="play-button">PROOF</span></div>
+          </div>
+          <div class="proof-copy">
+            <p class="eyebrow">Proof and credibility</p>
+            <h2>Show process, equipment, results, and accountability.</h2>
+            <p>The public site should support trust with branded fleet photos, before-and-after galleries, service videos, reviews, service territories, safety standards, and a clear path into recurring maintenance plans.</p>
+            <ul class="check-list">
+              <li>Commercial and industrial cleaning positioned as core services.</li>
+              <li>Residential soft washing, roofs, concrete, and windows kept visible.</li>
+              <li>Quote intake that captures property type, service frequency, site notes, and photos.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="quote-band" id="quote">
+        <div class="shell quote-grid">
+          <div class="quote-card">
+            <p class="eyebrow">Site assessment request</p>
+            <h2>Capture the right details before the first call.</h2>
+            <p>The final version can route requests by property type, location, urgency, service frequency, surface type, chemical considerations, and uploaded photos.</p>
+          </div>
+          <form class="quote-form">
+            <label>Contact name<input placeholder="Chris Taylor"></label>
+            <label>Phone<input placeholder="(843) 555-0198"></label>
+            <label>Property type<select><option>Commercial facility</option><option>HOA or apartment community</option><option>Retail or restaurant</option><option>Residential property</option></select></label>
+            <label>Service rhythm<select><option>Recurring maintenance</option><option>One-time clean</option><option>Emergency cleanup</option><option>Not sure yet</option></select></label>
+            <label class="full">Site notes<textarea placeholder="Entrances, sidewalks, dumpster pad, roof staining, interior common areas..."></textarea></label>
+            <button class="full js-demo" type="button" data-demo="lead-created"><span class="button-icon">GO</span>Create demo lead</button>
+          </form>
+        </div>
+      </section>
+    </section>
+
+    <section data-screen="app">
+      <section class="ops-screen" id="crew-app">
+        <div class="shell ops-layout">
+          <aside class="ops-sidebar" aria-label="Crew app navigation">
+            <img src="https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https%3A//assets.cdn.filesafe.space/pOHchSDWHmxkPqjyWucW/media/679d706fc444a1172ac16929.png" alt="KO Powerwash logo">
+            <div><p class="eyebrow">Employee app</p><h1>KO Crew Command</h1></div>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#schedule">Schedule</a>
+            <a href="#training">Demo videos</a>
+            <a href="#clients">Clients</a>
+            <a href="#chemicals">Chemicals</a>
+            <a href="#field">Field phone</a>
+          </aside>
+
+          <div class="ops-main">
+            <section class="ops-hero" id="dashboard">
+              <div>
+                <p class="eyebrow">Laptop and iPad command center</p>
+                <h2>Facility jobs, crews, client notes, videos, and chemicals in one place.</h2>
+              </div>
+              <button class="js-demo" type="button" data-demo="work-order"><span class="button-icon">+</span>Create work order</button>
+            </section>
+
+            <section class="run-board" aria-label="Today's jobs">
+              <article class="job-row"><span>7:30</span><div><h3>Harbor Point HOA route</h3><p>Exterior entries, pool deck, breezeways</p></div><strong>Loaded</strong><em>Doug + Mason</em></article>
+              <article class="job-row"><span>10:45</span><div><h3>Savannah storefronts</h3><p>Sidewalk gum, windows, entrance mats</p></div><strong>On route</strong><em>Eli + Rob</em></article>
+              <article class="job-row"><span>1:15</span><div><h3>Hilton Head service lane</h3><p>Degreaser approved, reclaim reminder</p></div><strong>Chem check</strong><em>Trey + Alex</em></article>
+              <article class="job-row"><span>3:30</span><div><h3>Miller residence add-on</h3><p>Soft wash and driveway, photo proof</p></div><strong>Client review</strong><em>Mason</em></article>
+            </section>
+
+            <section class="schedule-board" id="schedule" aria-label="Crew schedule assignment">
+              <div class="module-head">
+                <div>
+                  <p class="eyebrow">Owner / manager scheduling</p>
+                  <h2>Crew Schedule</h2>
+                </div>
+              </div>
+              <div class="schedule-controls">
+                <label>Assign to
+                  <select id="scheduleCrew">
+                    <option value="doug">Doug</option>
+                    <option value="mason">Mason</option>
+                    <option value="eli">Eli</option>
+                    <option value="rob">Rob</option>
+                    <option value="trey">Trey</option>
+                    <option value="alex">Alex</option>
+                  </select>
+                </label>
+                <label>Work order
+                  <select id="scheduleJob">
+                    <option value="7:30 / Harbor Point HOA / Exterior entries, pool deck, breezeways">Harbor Point HOA route</option>
+                    <option value="10:45 / Savannah storefronts / Sidewalk gum, windows, entrance mats">Savannah storefronts</option>
+                    <option value="1:15 / Hilton Head service lane / Degreaser approved, reclaim reminder">Hilton Head service lane</option>
+                    <option value="3:30 / Miller residence add-on / Soft wash and driveway, photo proof">Miller residence add-on</option>
+                    <option value="4:45 / Bluffton office complex / Entry wash and dumpster pad">Bluffton office complex</option>
+                  </select>
+                </label>
+                <button id="assignSchedule" type="button">Assign to schedule</button>
+              </div>
+              <div class="crew-grid">
+                <article class="crew-column" data-crew="doug"><h3>Doug <span>Lead tech</span></h3><ul><li><strong>7:30 Harbor Point HOA</strong>Exterior entries, pool deck, breezeways</li><li><strong>2:30 Shop reload</strong>Restock surfactant and check hoses</li></ul></article>
+                <article class="crew-column" data-crew="mason"><h3>Mason <span>Field tech</span></h3><ul><li><strong>7:30 Harbor Point HOA</strong>Photo proof and fixture protection</li><li><strong>3:30 Miller residence</strong>Soft wash and driveway</li></ul></article>
+                <article class="crew-column" data-crew="eli"><h3>Eli <span>Commercial route</span></h3><ul><li><strong>10:45 Savannah storefronts</strong>Sidewalk gum and entrance detail</li></ul></article>
+                <article class="crew-column" data-crew="rob"><h3>Rob <span>Commercial route</span></h3><ul><li><strong>10:45 Savannah storefronts</strong>Windows and entrance mats</li></ul></article>
+                <article class="crew-column" data-crew="trey"><h3>Trey <span>Industrial lead</span></h3><ul><li><strong>1:15 Hilton Head service lane</strong>Degreaser application and reclaim reminder</li></ul></article>
+                <article class="crew-column" data-crew="alex"><h3>Alex <span>Industrial tech</span></h3><ul><li><strong>1:15 Hilton Head service lane</strong>Cone setup, rinse, and final photos</li></ul></article>
+              </div>
+              <div class="schedule-note" id="scheduleNote">Demo mode: assign a work order to a crew member to show how the manager schedule updates.</div>
+            </section>
+
+            <section class="app-grid">
+              <div class="module wide" id="training">
+                <div class="module-head">
+                  <div><p class="eyebrow">Searchable training</p><h2>Demo Video Library</h2></div>
+                  <label class="search-box">Search<input id="videoSearch" placeholder="facility, mix, concrete..."></label>
+                </div>
+                <div class="video-list" id="videoList">
+                  <article class="video-row js-demo" data-demo="training-facility" data-search="facility route checklist commercial manager proof"><div class="video-thumb">VIDEO</div><div><h3>Facility Route Checklist</h3><p>Commercial basics / manager signoff, photos, notes</p></div><span>7:10</span></article>
+                  <article class="video-row js-demo" data-demo="training-roof" data-search="roof chemical mix lead tech safety"><div class="video-thumb">VIDEO</div><div><h3>Roof Mix Ratio And Rinse Timing</h3><p>Lead tech / roof, chemical, mix</p></div><span>8:15</span></article>
+                  <article class="video-row js-demo" data-demo="training-concrete" data-search="driveway concrete surface cleaner sidewalks"><div class="video-thumb">VIDEO</div><div><h3>Concrete And Sidewalk Pattern</h3><p>Field speed / concrete, storefronts, HOA</p></div><span>5:20</span></article>
+                  <article class="video-row js-demo" data-demo="training-manager" data-search="client review sales walkthrough facility manager"><div class="video-thumb">VIDEO</div><div><h3>Facility Manager Walkthrough Script</h3><p>Customer care / scope review, upsells, follow-up</p></div><span>4:05</span></article>
+                </div>
+              </div>
+
+              <div class="module" id="clients">
+                <div class="module-head"><div><p class="eyebrow">CRM snapshot</p><h2>Client Database</h2></div></div>
+                <div class="client-list">
+                  <article class="client-record js-demo" data-demo="client-hoa"><h3>Harbor Point HOA</h3><p>Bluffton, SC</p><strong>Quarterly facility plan</strong><span>Next: Jun 24</span><small>Gate code saved. Avoid chlorine near bronze fixtures. Board wants before/after photos.</small></article>
+                  <article class="client-record js-demo" data-demo="client-auto"><h3>Lowcountry Auto Group</h3><p>Savannah, GA</p><strong>Monthly facility wash</strong><span>Next: Jul 08</span><small>Work after closing. Degreaser approved for service lanes and wash bay.</small></article>
+                  <article class="client-record js-demo" data-demo="client-residential"><h3>Miller Residence</h3><p>Hilton Head, SC</p><strong>Annual home plus roof</strong><span>Next: Jul 02</span><small>Residential lane. Owner prefers text updates and before/after photos.</small></article>
+                </div>
+              </div>
+
+              <div class="module" id="chemicals">
+                <div class="module-head"><div><p class="eyebrow">Inventory and ordering</p><h2>Chemical Tracking</h2></div></div>
+                <div class="chem-list">
+                  <article class="chem-row"><div><h3>SH 12.5%</h3><p>Reorder at 25 gal</p></div><strong>42 gal</strong><span>Healthy</span></article>
+                  <article class="chem-row"><div><h3>Surfactant</h3><p>Reorder at 10 gal</p></div><strong>9 gal</strong><span class="needs-order">Order</span></article>
+                  <article class="chem-row"><div><h3>Degreaser</h3><p>Reorder at 8 gal</p></div><strong>6 gal</strong><span class="needs-order">Order</span></article>
+                  <article class="chem-row"><div><h3>Rust remover</h3><p>Reorder at 5 gal</p></div><strong>12 gal</strong><span>Healthy</span></article>
+                </div>
+                <button class="module-action js-demo" type="button" data-demo="supply-order"><span class="button-icon">PO</span>Build supply order</button>
+              </div>
+            </section>
+
+            <section class="field-phone-wrap" id="field">
+              <div class="phone-explain">
+                <p class="eyebrow">Phone-optimized field mode</p>
+                <h2>The same backend, streamlined for field crews.</h2>
+                <p>On a phone, the crew needs the current job, access notes, chemical reminders, checklists, photos, and one-tap status updates without the full office dashboard.</p>
+                <ul class="check-list">
+                  <li>Big tap targets for gloves and wet hands.</li>
+                  <li>Offline-friendly job checklist and client notes.</li>
+                  <li>Photo proof, chemical usage, and status updates pushed back to the office view.</li>
+                </ul>
+              </div>
+
+              <div class="field-phone" aria-label="Phone optimized crew view mockup">
+                <div class="phone-screen">
+                  <div class="phone-top">
+                    <img src="https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https%3A//assets.cdn.filesafe.space/pOHchSDWHmxkPqjyWucW/media/679d706fc444a1172ac16929.png" alt="KO Powerwash logo">
+                    <span>Field mode</span>
+                  </div>
+                  <div class="phone-card dark">
+                    <p class="eyebrow">Current stop</p>
+                    <h3>Harbor Point HOA</h3>
+                    <p>Pool deck, breezeways, clubhouse entry, dumpster pad</p>
+                  </div>
+                  <div class="phone-grid">
+                    <div class="phone-metric"><strong>7:30</strong><span>Start</span></div>
+                    <div class="phone-metric"><strong>Gate 4912</strong><span>Access</span></div>
+                    <div class="phone-metric"><strong>SH 3%</strong><span>Mix cap</span></div>
+                    <div class="phone-metric"><strong>18 photos</strong><span>Required</span></div>
+                  </div>
+                  <div class="phone-card">
+                    <h3>Site checklist</h3>
+                    <div class="phone-checks">
+                      <label>Pre-job photos<input type="checkbox" checked></label>
+                      <label>Protect bronze fixtures<input type="checkbox"></label>
+                      <label>Clean pool deck lanes<input type="checkbox"></label>
+                      <label>Manager signoff<input type="checkbox"></label>
+                    </div>
+                  </div>
+                  <div class="phone-card">
+                    <h3>Notes</h3>
+                    <p>Board asked for photos of the clubhouse entry and the north breezeway. Avoid bleach overspray near bronze.</p>
+                  </div>
+                  <div class="phone-actions">
+                    <button class="phone-action secondary js-demo" type="button" data-demo="photo-proof">Add Photos</button>
+                    <button class="phone-action js-demo" type="button" data-demo="job-complete">Mark Done</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <aside class="demo-backdrop" id="demoBackdrop" aria-hidden="true">
+    <section class="demo-page" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+      <header class="demo-page-head">
+        <div>
+          <p class="eyebrow" id="demoEyebrow">Interactive demo</p>
+          <h2 id="demoTitle">Demo page</h2>
+          <p id="demoSubtitle">Select a feature to preview the workflow.</p>
+        </div>
+        <button class="demo-close" type="button" id="demoClose" aria-label="Close demo page">×</button>
+      </header>
+      <div class="demo-page-body" id="demoBody"></div>
+    </section>
+  </aside>
+
+  <script>
+    const switchButtons = document.querySelectorAll("[data-target]");
+    const screens = document.querySelectorAll("[data-screen]");
+    const demoBackdrop = document.querySelector("#demoBackdrop");
+    const demoTitle = document.querySelector("#demoTitle");
+    const demoEyebrow = document.querySelector("#demoEyebrow");
+    const demoSubtitle = document.querySelector("#demoSubtitle");
+    const demoBody = document.querySelector("#demoBody");
+    const demoClose = document.querySelector("#demoClose");
+
+    const programData = {
+      commercial: [
+        ["Storefronts and Entries", "Routine washing for sidewalks, entrances, awnings, windows, signage areas, and customer-facing exterior surfaces."],
+        ["Managed Properties", "HOAs, apartments, offices, and retail centers with scheduled service, photo documentation, and site notes."],
+        ["Facility Plans", "Recurring cleaning calendars with assigned crews, service checklists, chemical tracking, and manager signoff."]
+      ],
+      industrial: [
+        ["Concrete and Service Lanes", "Degreasing, pressure washing, and surface-specific cleaning for oil, grime, tire marks, and buildup."],
+        ["Equipment and Work Zones", "Documented cleaning for high-use operational areas where safety, downtime, and access matter."],
+        ["Specialty Chemistry", "Rust treatment, degreaser, surfactant, and SH usage tracked by job so managers know what was applied."]
+      ],
+      residential: [
+        ["Soft Washing", "Low-pressure exterior washing for siding, stucco, trim, painted surfaces, and delicate finishes."],
+        ["Roof Cleaning", "Treatment for algae, streaking, staining, and organic growth using surface-appropriate chemistry."],
+        ["Concrete, Pool Decks, Windows", "Driveways, sidewalks, patios, pavers, pool decks, and window add-ons for full property presentation."]
+      ]
+    };
+
+    const demoPages = {
+      assessment: {
+        eyebrow: "Lead workflow",
+        title: "Site Assessment Demo",
+        subtitle: "A polished intake flow for commercial, industrial, and residential leads.",
+        body: assessmentTemplate()
+      },
+      "lead-created": {
+        eyebrow: "Demo lead created",
+        title: "Assessment Request Captured",
+        subtitle: "This is the kind of handoff the final app could create after the website form is submitted.",
+        body: leadCreatedTemplate()
+      },
+      services: {
+        eyebrow: "Interactive service explorer",
+        title: "Cleaning Services",
+        subtitle: "Click the service categories to show how KO can present commercial, industrial, and residential work clearly.",
+        body: serviceExplorerTemplate("commercial")
+      },
+      "facility-plan": {
+        eyebrow: "Recurring maintenance",
+        title: "Facility Cleaning Plan",
+        subtitle: "A sample program page for property managers and recurring commercial accounts.",
+        body: facilityPlanTemplate()
+      },
+      commercial: {
+        eyebrow: "Commercial cleaning",
+        title: "Commercial Exterior Program",
+        subtitle: "A focused page for offices, retail centers, HOAs, restaurants, dealerships, and managed properties.",
+        body: programTemplate("commercial")
+      },
+      industrial: {
+        eyebrow: "Industrial cleaning",
+        title: "Industrial Surface Cleaning",
+        subtitle: "A focused page for service lanes, concrete, grease, rust, equipment zones, and heavier surface needs.",
+        body: programTemplate("industrial")
+      },
+      specialty: {
+        eyebrow: "Specialty cleaning",
+        title: "Problem-Surface Intake",
+        subtitle: "A demo workflow for stains, buildup, roof streaking, rust, grease, and chemical considerations.",
+        body: specialtyTemplate()
+      },
+      recurring: {
+        eyebrow: "Multi-property planning",
+        title: "Recurring Service Route",
+        subtitle: "Show how KO could quote and manage repeat cleaning across multiple properties.",
+        body: recurringTemplate()
+      },
+      "work-order": {
+        eyebrow: "Crew Command",
+        title: "Create Work Order",
+        subtitle: "A demo of how an accepted lead becomes a scheduled job for the office and field crews.",
+        body: workOrderTemplate()
+      },
+      "supply-order": {
+        eyebrow: "Inventory",
+        title: "Supply Order Builder",
+        subtitle: "Chemical tracking tied to job demand, reorder points, and purchase orders.",
+        body: supplyOrderTemplate()
+      },
+      "photo-proof": {
+        eyebrow: "Field mode",
+        title: "Photo Proof Upload",
+        subtitle: "A phone-first capture flow for before photos, after photos, and manager-ready documentation.",
+        body: photoProofTemplate()
+      },
+      "job-complete": {
+        eyebrow: "Field mode",
+        title: "Job Completion Report",
+        subtitle: "The field crew closes the job and the office instantly gets the summary.",
+        body: jobCompleteTemplate()
+      },
+      "training-facility": trainingPage("Facility Route Checklist", "Commercial route standards, manager communication, required photos, and signoff steps."),
+      "training-roof": trainingPage("Roof Mix Ratio And Rinse Timing", "Soft-wash chemistry, plant protection, dwell time, runoff control, and final inspection."),
+      "training-concrete": trainingPage("Concrete And Sidewalk Pattern", "Surface cleaner pattern, edge detail, gum removal, and post-rinse quality check."),
+      "training-manager": trainingPage("Facility Manager Walkthrough Script", "How to review scope, document exceptions, ask for approval, and capture follow-up opportunities."),
+      "client-hoa": clientPage("Harbor Point HOA", "Quarterly facility plan", ["Pool deck lanes", "Breezeways", "Clubhouse entry", "Dumpster pad"]),
+      "client-auto": clientPage("Lowcountry Auto Group", "Monthly facility wash", ["Service lanes", "Wash bay", "Storefront glass", "Sidewalks"]),
+      "client-residential": clientPage("Miller Residence", "Annual home plus roof", ["Soft wash", "Roof treatment", "Driveway", "Photo proof"])
+    };
+
+    function openDemo(key) {
+      const page = demoPages[key] || demoPages.services;
+      demoEyebrow.textContent = page.eyebrow;
+      demoTitle.textContent = page.title;
+      demoSubtitle.textContent = page.subtitle;
+      demoBody.innerHTML = typeof page.body === "function" ? page.body() : page.body;
+      demoBackdrop.classList.add("open");
+      demoBackdrop.setAttribute("aria-hidden", "false");
+      demoClose.focus();
+    }
+
+    function closeDemo() {
+      demoBackdrop.classList.remove("open");
+      demoBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    document.body.addEventListener("click", (event) => {
+      const viewButton = event.target.closest("[data-target]");
+      if (viewButton) {
+        const target = viewButton.dataset.target;
+        switchButtons.forEach((item) => item.classList.toggle("active", item === viewButton));
+        screens.forEach((screen) => screen.classList.toggle("active", screen.dataset.screen === target));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      const demoButton = event.target.closest("[data-demo]");
+      if (demoButton) {
+        openDemo(demoButton.dataset.demo);
+        return;
+      }
+
+      const tab = event.target.closest("[data-program-tab]");
+      if (tab) {
+        demoBody.innerHTML = serviceExplorerTemplate(tab.dataset.programTab);
+        return;
+      }
+
+      const assignButton = event.target.closest("#assignSchedule");
+      if (assignButton) {
+        const crewSelect = document.querySelector("#scheduleCrew");
+        const jobSelect = document.querySelector("#scheduleJob");
+        const crewColumn = document.querySelector(`[data-crew="${crewSelect.value}"] ul`);
+        const note = document.querySelector("#scheduleNote");
+        const parts = jobSelect.value.split(" / ");
+        const item = document.createElement("li");
+        item.innerHTML = `<strong>${parts[0]} ${parts[1]}</strong>${parts[2]}`;
+        crewColumn.appendChild(item);
+        note.textContent = `${jobSelect.options[jobSelect.selectedIndex].text} assigned to ${crewSelect.options[crewSelect.selectedIndex].text}.`;
+        return;
+      }
+
+      const demoAction = event.target.closest(".demo-action");
+      if (demoAction) {
+        let note = demoBody.querySelector(".interactive-note");
+        if (!note) {
+          note = document.createElement("div");
+          note.className = "interactive-note";
+          demoBody.appendChild(note);
+        }
+        note.textContent = "Demo action complete. In the finished app, this would save the update and sync it across the website, office dashboard, and field view.";
+        return;
+      }
+
+      const link = event.target.closest("a[href^='#']");
+      if (link) {
+        const destination = document.querySelector(link.getAttribute("href"));
+        if (!destination) return;
+        event.preventDefault();
+        destination.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
+    demoClose.addEventListener("click", closeDemo);
+    demoBackdrop.addEventListener("click", (event) => {
+      if (event.target === demoBackdrop) closeDemo();
+    });
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeDemo();
+    });
+
+    const search = document.querySelector("#videoSearch");
+    const videos = document.querySelectorAll("#videoList .video-row");
+    search.addEventListener("input", () => {
+      const query = search.value.trim().toLowerCase();
+      videos.forEach((video) => {
+        video.style.display = video.dataset.search.includes(query) ? "grid" : "none";
+      });
+    });
+
+    function assessmentTemplate() {
+      return `
+        <div class="demo-panel-grid">
+          <div class="demo-stepper">
+            <h3>1. Property Details</h3>
+            <div class="demo-fields">
+              <label>Property type<select><option>Commercial facility</option><option>Industrial site</option><option>HOA or apartment community</option><option>Residential property</option></select></label>
+              <label>Service frequency<select><option>Recurring maintenance</option><option>One-time cleaning</option><option>Emergency cleanup</option><option>Seasonal service</option></select></label>
+              <label>Primary surface<select><option>Concrete / sidewalks</option><option>Building exterior</option><option>Roof / soft wash</option><option>Service lane / grease area</option></select></label>
+              <label>Location<input value="Bluffton, SC"></label>
+            </div>
+            <h3>2. Scope Notes</h3>
+            <label>Site notes<textarea>Entrances, sidewalks, dumpster pad, breezeways, roof staining, and manager photo requirements.</textarea></label>
+            <div class="demo-action-row">
+              <button class="demo-action" type="button">Generate estimate packet</button>
+              <button class="demo-action secondary" type="button">Assign to sales queue</button>
+            </div>
+          </div>
+          <aside class="demo-summary">
+            <h3>Demo output</h3>
+            <p>The completed form would create a lead record, attach uploaded photos, estimate the service category, and place the job into Crew Command for review.</p>
+            <ul>
+              <li>Lead source: website assessment</li>
+              <li>Suggested program: recurring facility cleaning</li>
+              <li>Next action: schedule walkthrough</li>
+            </ul>
+            <div class="interactive-note">Presentation moment: this shows how the website feeds the employee app.</div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function serviceExplorerTemplate(active) {
+      const cards = programData[active].map(([title, text]) => `
+        <article class="demo-card">
+          <div>
+            <h3>${title}</h3>
+            <p>${text}</p>
+          </div>
+          <div class="demo-badges"><span>Photos</span><span>Checklist</span><span>Quote-ready</span></div>
+        </article>
+      `).join("");
+
+      return `
+        <div class="demo-service-tabs">
+          <button class="${active === "commercial" ? "active" : ""}" type="button" data-program-tab="commercial">Commercial</button>
+          <button class="${active === "industrial" ? "active" : ""}" type="button" data-program-tab="industrial">Industrial</button>
+          <button class="${active === "residential" ? "active" : ""}" type="button" data-program-tab="residential">Residential</button>
+        </div>
+        <div class="demo-programs">${cards}</div>
+        <div class="interactive-note">These tabs are active. In the finished site, each category can become its own SEO-focused service page and quote path.</div>
+      `;
+    }
+
+    function programTemplate(type) {
+      return `
+        <div class="demo-panel-grid">
+          <div class="demo-card">
+            <h3>${type === "industrial" ? "Industrial Cleaning Scope" : "Commercial Cleaning Scope"}</h3>
+            <ul>
+              <li>Property profile and access requirements</li>
+              <li>Surfaces, square footage, and priority zones</li>
+              <li>Chemical needs, protection notes, and water access</li>
+              <li>Before/after documentation and manager signoff</li>
+            </ul>
+            <div class="demo-action-row">
+              <button class="demo-action" type="button">Add to estimate</button>
+              <button class="demo-action secondary" type="button">Create site checklist</button>
+            </div>
+          </div>
+          <aside class="demo-summary">
+            <h3>Recommended package</h3>
+            <p>${type === "industrial" ? "Heavy-use surface cleaning with degreaser tracking, service-lane notes, and post-clean report." : "Recurring exterior cleaning with entrances, sidewalks, building wash, manager report, and photo proof."}</p>
+            <div class="demo-badges"><span>Recurring option</span><span>Crew checklist</span><span>Photo proof</span></div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function facilityPlanTemplate() {
+      return `
+        <div class="demo-panel-grid">
+          <div class="demo-work-order">
+            <h3>Quarterly Facility Plan</h3>
+            <div class="demo-fields">
+              <label>Client<input value="Harbor Point HOA"></label>
+              <label>Frequency<select><option>Quarterly</option><option>Monthly</option><option>Bi-weekly</option></select></label>
+              <label>Crew<select><option>Doug + Mason</option><option>Eli + Rob</option></select></label>
+              <label>Priority<select><option>Recurring account</option><option>Standard route</option><option>Follow-up required</option></select></label>
+            </div>
+            <ul>
+              <li>Clubhouse entry and windows</li>
+              <li>Pool deck lanes and furniture pad</li>
+              <li>Breezeways and north sidewalk</li>
+              <li>Dumpster pad degreasing</li>
+            </ul>
+          </div>
+          <aside class="demo-summary">
+            <h3>What this sells</h3>
+            <p>Instead of a one-time wash, KO can present a documented maintenance plan with recurring revenue and a clear operations workflow.</p>
+            <div class="interactive-note">Great client-facing talking point: website lead to recurring contract to field checklist.</div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function specialtyTemplate() {
+      return `
+        <div class="demo-panel-grid">
+          <div class="demo-stepper">
+            <h3>Problem Area Intake</h3>
+            <div class="demo-fields">
+              <label>Issue<select><option>Rust staining</option><option>Grease buildup</option><option>Algae / mildew</option><option>Roof streaking</option></select></label>
+              <label>Surface<select><option>Concrete</option><option>Metal</option><option>Roof</option><option>Painted exterior</option></select></label>
+              <label>Water access<select><option>Available on site</option><option>Need to confirm</option></select></label>
+              <label>Urgency<select><option>This week</option><option>This month</option><option>Recurring issue</option></select></label>
+            </div>
+          </div>
+          <aside class="demo-summary">
+            <h3>Suggested crew notes</h3>
+            <ul>
+              <li>Confirm surface material before treatment</li>
+              <li>Bring rust remover, surfactant, and degreaser</li>
+              <li>Capture close-up before and after photos</li>
+            </ul>
+          </aside>
+        </div>
+      `;
+    }
+
+    function recurringTemplate() {
+      return `
+        <div class="demo-panel-grid">
+          <div class="demo-card">
+            <h3>Route Planner</h3>
+            <ul>
+              <li>Property 1: Bluffton HOA, quarterly</li>
+              <li>Property 2: Savannah retail center, monthly</li>
+              <li>Property 3: Hilton Head service facility, monthly</li>
+              <li>Property 4: Beaufort apartment community, seasonal</li>
+            </ul>
+            <div class="demo-action-row">
+              <button class="demo-action" type="button">Create route</button>
+              <button class="demo-action secondary" type="button">Export proposal</button>
+            </div>
+          </div>
+          <aside class="demo-summary">
+            <h3>Projected value</h3>
+            <p>Four recurring properties are grouped into a planned route with chemical needs, assigned crew capacity, and manager-ready reporting.</p>
+          </aside>
+        </div>
+      `;
+    }
+
+    function leadCreatedTemplate() {
+      return `
+        <div class="demo-panel-grid">
+          <div class="demo-card">
+            <h3>New Lead Record</h3>
+            <ul>
+              <li>Contact: Chris Taylor</li>
+              <li>Property type: commercial facility</li>
+              <li>Requested rhythm: recurring maintenance</li>
+              <li>Suggested next step: site walkthrough</li>
+            </ul>
+          </div>
+          <aside class="demo-summary">
+            <h3>Automatic handoff</h3>
+            <p>The lead can appear in the employee app with contact details, site notes, source, service category, and follow-up status.</p>
+          </aside>
+        </div>
+      `;
+    }
+
+    function workOrderTemplate() {
+      return `
+        <div class="demo-panel-grid">
+          <div class="demo-work-order">
+            <h3>Work Order #KO-1048</h3>
+            <div class="demo-fields">
+              <label>Client<input value="Harbor Point HOA"></label>
+              <label>Service<select><option>Facility route</option><option>Industrial cleaning</option><option>Residential soft wash</option></select></label>
+              <label>Crew<select><option>Doug + Mason</option><option>Eli + Rob</option></select></label>
+              <label>Date<input value="June 24, 2026"></label>
+            </div>
+            <label>Field notes<textarea>Gate code 4912. Protect bronze fixtures. Required photos: clubhouse entry, north breezeway, pool deck.</textarea></label>
+          </div>
+          <aside class="demo-summary">
+            <h3>Field app sync</h3>
+            <p>This work order becomes the phone view: checklist, notes, chemical reminders, status updates, and photo proof.</p>
+          </aside>
+        </div>
+      `;
+    }
+
+    function supplyOrderTemplate() {
+      return `
+        <div class="demo-panel-grid">
+          <div class="demo-order-box">
+            <h3>Recommended Supply Order</h3>
+            <ul>
+              <li>Surfactant: 6 gallons</li>
+              <li>Degreaser: 12 gallons</li>
+              <li>Rust remover: monitor after next job</li>
+              <li>SH 12.5%: stock healthy</li>
+            </ul>
+            <div class="demo-action-row">
+              <button class="demo-action" type="button">Create purchase order</button>
+              <button class="demo-action secondary" type="button">Adjust quantities</button>
+            </div>
+          </div>
+          <aside class="demo-summary">
+            <h3>Why it matters</h3>
+            <p>The app can connect inventory to scheduled work so crews are not short on chemicals before larger facility jobs.</p>
+          </aside>
+        </div>
+      `;
+    }
+
+    function photoProofTemplate() {
+      return `
+        <div class="demo-programs">
+          <article class="demo-card"><h3>Before Photos</h3><p>Clubhouse entry, north breezeway, pool deck lanes, dumpster pad.</p><div class="demo-badges"><span>8 uploaded</span></div></article>
+          <article class="demo-card"><h3>After Photos</h3><p>Matched angles for the manager report and final client message.</p><div class="demo-badges"><span>10 required</span></div></article>
+          <article class="demo-card"><h3>Exceptions</h3><p>Bronze fixture protection noted. One stained area flagged for specialty follow-up.</p><div class="demo-badges"><span>1 follow-up</span></div></article>
+        </div>
+      `;
+    }
+
+    function jobCompleteTemplate() {
+      return `
+        <div class="demo-panel-grid">
+          <div class="demo-card">
+            <h3>Completion Summary</h3>
+            <ul>
+              <li>Status: completed</li>
+              <li>Crew: Doug + Mason</li>
+              <li>Photos: 18 uploaded</li>
+              <li>Chemical use: SH 3%, surfactant, degreaser</li>
+              <li>Client report: ready to send</li>
+            </ul>
+          </div>
+          <aside class="demo-summary">
+            <h3>Office view updated</h3>
+            <p>The dashboard can update the job board, inventory, client record, and next recurring service date automatically.</p>
+          </aside>
+        </div>
+      `;
+    }
+
+    function trainingPage(title, description) {
+      return {
+        eyebrow: "Training video",
+        title,
+        subtitle: "A clickable preview for the searchable employee video library.",
+        body: `
+          <div class="demo-panel-grid">
+            <div class="demo-card">
+              <h3>Video Preview</h3>
+              <p>${description}</p>
+              <div class="interactive-note">In the full app this would play the actual training video and track completion by employee.</div>
+            </div>
+            <aside class="demo-summary">
+              <h3>Indexed for search</h3>
+              <ul>
+                <li>Tags and service categories</li>
+                <li>Required training by role</li>
+                <li>Completion history</li>
+              </ul>
+            </aside>
+          </div>
+        `
+      };
+    }
+
+    function clientPage(name, plan, services) {
+      return {
+        eyebrow: "Client profile",
+        title: name,
+        subtitle: plan,
+        body: `
+          <div class="demo-panel-grid">
+            <div class="demo-card">
+              <h3>Service History</h3>
+              <ul>${services.map((service) => `<li>${service}</li>`).join("")}</ul>
+              <div class="demo-action-row">
+                <button class="demo-action" type="button">Schedule next visit</button>
+                <button class="demo-action secondary" type="button">View photo report</button>
+              </div>
+            </div>
+            <aside class="demo-summary">
+              <h3>Saved client notes</h3>
+              <p>Access details, preferred communication, chemical cautions, recurring service rhythm, invoices, before/after photos, and open follow-ups live in one profile.</p>
+            </aside>
+          </div>
+        `
+      };
+    }
+  </script>
+</body>
+</html>
